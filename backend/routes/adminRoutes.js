@@ -35,15 +35,24 @@ router.post('/printer/test', adminController.requestPrinterTest)
 
 router.get('/printer', async (req, res, next) => {
   try {
+    const queueStatuses = ['QUEUED', 'PAYMENT_VERIFIED', 'Payment Verified', 'Waiting in Queue', 'CLAIMED', 'DOWNLOADING', 'PROCESSING', 'SUBMITTING_TO_PRINTER', 'SUBMITTED_TO_PRINTER', 'PRINTING']
     const [agents, settings] = await Promise.all([Agent.find().sort({ lastHeartbeatAt: -1 }), Settings.findOne()])
     const now = new Date()
     const freshMs = 2 * 60 * 1000
-    const queueLength = await PrintJob.countDocuments({ printStatus: { $in: ['QUEUED', 'CLAIMED', 'DOWNLOADING', 'PROCESSING', 'SUBMITTING_TO_PRINTER', 'SUBMITTED_TO_PRINTER', 'PRINTING'] } })
-    const recentErrors = await PrintJob.find({ errorDetails: { $exists: true, $ne: null } })
-      .select('jobId errorDetails updatedAt')
-      .sort({ updatedAt: -1 })
-      .limit(10)
-    const lastSuccessfulSubmission = await PrintJob.findOne({ submittedAt: { $ne: null } }).select('jobId submittedAt').sort({ submittedAt: -1 })
+    const queueFilter = { paymentStatus: 'verified', printStatus: { $in: queueStatuses } }
+    const [queueLength, queueJobs, recentErrors, lastSuccessfulSubmission] = await Promise.all([
+      PrintJob.countDocuments(queueFilter),
+      PrintJob.find(queueFilter)
+        .select('jobId originalFilename printStatus queuePosition createdAt copies selectedPages')
+        .sort({ createdAt: 1, _id: 1 })
+        .limit(100)
+        .lean(),
+      PrintJob.find({ errorDetails: { $exists: true, $ne: null } })
+        .select('jobId errorDetails updatedAt')
+        .sort({ updatedAt: -1 })
+        .limit(10),
+      PrintJob.findOne({ submittedAt: { $ne: null } }).select('jobId submittedAt').sort({ submittedAt: -1 }),
+    ])
     res.json({
       success: true,
       data: {
@@ -60,6 +69,8 @@ router.get('/printer', async (req, res, next) => {
         })),
         queuePaused: Boolean(settings?.queuePaused),
         queueLength,
+        queueJobs,
+        queueTruncated: queueLength > queueJobs.length,
         recentErrors,
         lastSuccessfulSubmission,
       },

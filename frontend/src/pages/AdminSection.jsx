@@ -57,8 +57,32 @@ function Empty({ text }) {
   return <div className="p-10 text-center text-sm text-slate-400">{text}</div>
 }
 
+const queuePendingStatuses = ['QUEUED','PAYMENT_VERIFIED','Payment Verified','Waiting in Queue']
+
+function QueueList({ jobs = [], total = 0, truncated = false }) {
+  return (
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+        <div><h2 className="font-bold">Current print queue</h2><p className="mt-1 text-xs text-slate-500">Waiting and active jobs, oldest first. Refreshes every 10 seconds.</p></div>
+        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">{total} {total===1?'job':'jobs'}</span>
+      </div>
+      {!jobs.length?<Empty text="No jobs are waiting for or being handled by the printer."/>:<div className="divide-y divide-slate-100">
+        {jobs.map((job,index)=><div key={job.jobId} className="grid gap-2 px-5 py-4 sm:grid-cols-[5rem_minmax(0,1fr)_8rem_10rem] sm:items-center">
+          <div><p className="text-xs font-semibold uppercase text-slate-400">{queuePendingStatuses.includes(job.printStatus)?'Position':'Active'}</p><p className="mt-1 font-bold">{queuePendingStatuses.includes(job.printStatus)?`#${job.queuePosition||index+1}`:'—'}</p></div>
+          <div className="min-w-0"><p className="truncate text-sm font-bold text-slate-800" title={job.originalFilename}>{job.originalFilename}</p><p className="mt-1 text-xs text-slate-500">{job.jobId} · {job.selectedPages?.length?`Pages ${job.selectedPages.join(', ')}`:'All pages'} · {job.copies} {job.copies===1?'copy':'copies'}</p></div>
+          <span className="w-fit rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{job.printStatus.replaceAll('_',' ')}</span>
+          <p className="text-xs text-slate-500">Added {new Date(job.createdAt).toLocaleString()}</p>
+        </div>)}
+      </div>}
+      {truncated&&<p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">Showing the first 100 jobs. Use Print jobs for the complete list.</p>}
+    </section>
+  )
+}
+
 function Dashboard() {
   const [data, setData] = useState(null)
+  const [queueData, setQueueData] = useState(null)
+  const [queueError, setQueueError] = useState('')
   const [notifications, setNotifications] = useState([])
   const [error, setError] = useState('')
   const load = useCallback(async () => {
@@ -72,7 +96,12 @@ function Dashboard() {
       setNotifications(alerts.slice(0, 4))
     } catch (requestError) { setError(getApiError(requestError)) }
   }, [])
+  const loadQueue = useCallback(async () => {
+    try { setQueueData(await adminGet(token(), 'printer')); setQueueError('') }
+    catch (requestError) { setQueueError(getApiError(requestError)) }
+  }, [])
   useEffect(() => { load() }, [load])
+  useEffect(() => { loadQueue(); const interval=window.setInterval(loadQueue,10000); return()=>window.clearInterval(interval) }, [loadQueue])
 
   if (!data && !error) return <Loading />
   const cards = [
@@ -100,6 +129,7 @@ function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => <div key={card.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className={`grid h-10 w-10 place-items-center rounded-xl ${colors[card.color]}`}><card.icon size={19} /></div><p className="mt-4 text-sm font-medium text-slate-500">{card.label}</p><p className="mt-1 text-2xl font-bold">{card.value}</p></div>)}
       </div>
+      <div className="mt-5">{queueError?<ErrorState error={queueError} onRetry={loadQueue}/>:queueData?<QueueList jobs={queueData.queueJobs} total={queueData.queueLength} truncated={queueData.queueTruncated}/>:<Loading label="Loading print queue…"/>}</div>
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.4fr_.8fr]">
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <h2 className="font-bold">Printer & agent availability</h2>
@@ -214,7 +244,7 @@ function PrinterPage() {
   const [printerName,setPrinterName]=useState('')
   const [busy,setBusy]=useState(false)
   const load=useCallback(async()=>{try{setData(await adminGet(token(),'printer'));setError('')}catch(e){setError(getApiError(e))}},[])
-  useEffect(()=>{load()},[load])
+  useEffect(()=>{load();const interval=window.setInterval(load,10000);return()=>window.clearInterval(interval)},[load])
   async function toggle(){setBusy(true);try{const result=await adminPost(token(),`queue/${data.queuePaused?'resume':'pause'}`);setData((v)=>({...v,queuePaused:result.queuePaused}))}catch(e){setError(getApiError(e))}finally{setBusy(false)}}
   async function configure(event){event.preventDefault();setBusy(true);try{await adminPut(token(),'printer/configure',{printerName});await load()}catch(e){setError(getApiError(e))}finally{setBusy(false)}}
   async function testConnection(){setBusy(true);setError('');setMessage('');try{await adminPost(token(),'printer/test');setMessage('Printer test requested. The Windows agent will report its result on the next heartbeat.')}catch(e){setError(getApiError(e))}finally{setBusy(false)}}
@@ -232,6 +262,7 @@ function PrinterPage() {
         </section>
         <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">Queue controls</h2><p className="mt-2 text-sm text-slate-500">Pause prevents the agent from receiving new jobs. Active spooler submissions are not interrupted.</p><button disabled={busy} onClick={toggle} className="mt-5 rounded-xl border border-blue-600 px-4 py-2.5 text-sm font-bold text-blue-700">{data.queuePaused?'Resume queue':'Pause queue'}</button><button disabled={busy||!data.agents.some((a)=>a.status==='online')} onClick={testConnection} className="ml-3 mt-5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold disabled:opacity-50">Test printer connection</button><p className="mt-5 text-xs leading-5 text-slate-400">A successful spooler submission is not proof of physical output. Review uncertain jobs before confirming completion or retrying.</p></section>
       </div>
+      <div className="mt-5"><QueueList jobs={data.queueJobs} total={data.queueLength} truncated={data.queueTruncated}/></div>
       <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">Recent errors</h2>{data.recentErrors?.length?<div className="mt-3 divide-y divide-slate-100">{data.recentErrors.map((item)=><div key={item.jobId} className="py-3"><p className="font-semibold text-red-700">{item.jobId} · {item.errorDetails?.code}</p><p className="mt-1 text-sm text-slate-600">{item.errorDetails?.message}</p></div>)}</div>:<Empty text="No recorded printer errors."/>}<p className="mt-2 text-xs text-slate-400">Last successful spooler submission: {data.lastSuccessfulSubmission?`${data.lastSuccessfulSubmission.jobId} at ${new Date(data.lastSuccessfulSubmission.submittedAt).toLocaleString()}`:'No submissions recorded'}</p></section>
       <p className="mt-3 text-xs text-slate-400">Printer testing opens the configured Windows printer through the agent. It cannot confirm paper availability or physical output unless the driver reports it.</p>
     </>}
