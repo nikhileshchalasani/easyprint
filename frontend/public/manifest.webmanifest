@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Printzy Printshop",
+  "short_name": "Printzy",
+  "description": "Upload and print documents at your local printshop.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f9ff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-# E-Way to Print
+# Printzy
 
-Mobile-first library printing system. The React app preserves student upload and PDF preview, with an Express/MongoDB backend, PhonePe checkout integration, a Windows print agent, and a role-protected administrator console.
+Printzy is a mobile-first library printing system. The React app supports student uploads and PDF previews, with an Express/MongoDB backend, PhonePe checkout integration, a Windows print agent, and a role-protected administrator console.
 
 ## Project structure
 

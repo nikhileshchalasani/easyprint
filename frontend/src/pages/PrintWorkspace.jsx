@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import * as pdfjsLib from 'pdfjs-dist'
 import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -21,7 +21,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc
 
 function formatPrintStatus(job) {
   if (job?.printStatus === 'QUEUED') {
-    return job.queuePosition ? `In print queue · position ${job.queuePosition}` : 'In print queue'
+    return job.queuePosition ? `In print queue Â· position ${job.queuePosition}` : 'In print queue'
   }
   return job?.printStatus?.replaceAll('_', ' ').replaceAll('  ', ' ') || 'Awaiting Payment'
 }
@@ -125,7 +125,7 @@ export default function PrintWorkspace() {
       setPendingFiles([])
       setOrientation(createdJob.orientation || limits.defaultOrientation || 'preserve')
       setSettingsSaved(true)
-      setSuccessMessage(`${selectedFiles.length > 1 ? `${selectedFiles.length} PDFs merged` : selectedFile.name} uploaded. Preparing preview…`)
+      setSuccessMessage(`${selectedFiles.length > 1 ? `${selectedFiles.length} PDFs merged` : selectedFile.name} uploaded. Preparing previewâ€¦`)
       const preview = await getJobPreview(createdJob.jobId, createdJob.accessToken)
       const data = await preview.arrayBuffer()
       const document = await pdfjsLib.getDocument({ data }).promise
@@ -184,7 +184,7 @@ export default function PrintWorkspace() {
     setSuccessMessage('')
     try {
       const updated = await persistSettings()
-      setSuccessMessage(`Settings saved. ₹${updated.totalPrice} is due. Choose Pay Now to continue.`)
+      setSuccessMessage(`Settings saved. â‚¹${updated.totalPrice} is due. Choose Pay Now to continue.`)
     } catch (settingsError) {
       setError(getApiError(settingsError))
     } finally {
@@ -249,7 +249,7 @@ export default function PrintWorkspace() {
               <Printer size={18} />
             </span>
             <div>
-              <p className="text-sm font-bold leading-tight">E-Way to Print</p>
+              <p className="text-sm font-bold leading-tight">Printzy</p>
               <p className="text-[11px] font-medium text-slate-500">New print request</p>
             </div>
           </div>
@@ -311,22 +311,22 @@ export default function PrintWorkspace() {
                     disabled={loading || !limits}
                     className="mt-6 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-blue-100 hover:bg-blue-700 disabled:opacity-60"
                   >
-                    {loading ? 'Uploading and converting…' : 'Choose document(s)'}
+                    {loading ? 'Uploading and convertingâ€¦' : 'Choose document(s)'}
                   </button>
-                  <p className="mt-4 text-xs font-medium text-slate-400">One supported document, or merge up to 10 PDFs · Combined limit {limits ? `${Math.ceil(limits.maxUploadSizeBytes / 1024 / 1024)} MB · ${limits.maxPageCount} pages` : 'loading library settings…'}</p>
+                  <p className="mt-4 text-xs font-medium text-slate-400">One supported document, or merge up to 10 PDFs Â· Combined limit {limits ? `${Math.ceil(limits.maxUploadSizeBytes / 1024 / 1024)} MB Â· ${limits.maxPageCount} pages` : 'loading library settingsâ€¦'}</p>
                   {loading && pendingFiles.length > 0 && (
                     <div role="status" className="mx-auto mt-6 max-w-md rounded-xl border border-blue-100 bg-white p-4 text-left shadow-sm">
                       <div className="flex items-center justify-between gap-3">
                         <div>
                           <p className="text-sm font-bold text-slate-800">{uploadProgress < 100 ? 'Uploading your files' : 'Preparing your preview'}</p>
-                          <p className="mt-1 text-xs text-slate-500">{pendingFiles.length} file{pendingFiles.length === 1 ? '' : 's'} · {formatBytes(pendingFiles.reduce((total, item) => total + item.size, 0))}</p>
+                          <p className="mt-1 text-xs text-slate-500">{pendingFiles.length} file{pendingFiles.length === 1 ? '' : 's'} Â· {formatBytes(pendingFiles.reduce((total, item) => total + item.size, 0))}</p>
                         </div>
                         <span className="text-sm font-bold text-blue-700">{uploadProgress}%</span>
                       </div>
                       <div className="mt-3 h-2 overflow-hidden rounded-full bg-blue-100">
                         <div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${uploadProgress}%` }} />
                       </div>
-                      <p className="mt-2 text-xs text-slate-500">{uploadProgress < 100 ? 'Keep this page open while the upload finishes.' : 'Validating files and creating your print preview…'}</p>
+                      <p className="mt-2 text-xs text-slate-500">{uploadProgress < 100 ? 'Keep this page open while the upload finishes.' : 'Validating files and creating your print previewâ€¦'}</p>
                     </div>
                   )}
                 </div>
@@ -340,8 +340,8 @@ export default function PrintWorkspace() {
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-bold">{files.length > 1 ? `${files.length} PDFs merged` : file.name}</p>
-                      <p className="text-xs text-slate-500">{formatBytes(files.reduce((total, selectedFile) => total + selectedFile.size, 0))} · {pdf?.numPages} pages</p>
-                      {files.length > 1 && <p title={files.map((selectedFile) => selectedFile.name).join(' → ')} className="mt-1 truncate text-xs text-slate-500">{files.map((selectedFile) => selectedFile.name).join(' → ')}</p>}
+                      <p className="text-xs text-slate-500">{formatBytes(files.reduce((total, selectedFile) => total + selectedFile.size, 0))} Â· {pdf?.numPages} pages</p>
+                      {files.length > 1 && <p title={files.map((selectedFile) => selectedFile.name).join(' â†’ ')} className="mt-1 truncate text-xs text-slate-500">{files.map((selectedFile) => selectedFile.name).join(' â†’ ')}</p>}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -362,7 +362,7 @@ export default function PrintWorkspace() {
                   <div role="status" className="grid flex-1 place-items-center p-8 text-center">
                     <div>
                       <span className="mx-auto block h-8 w-8 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-                      <p className="mt-4 text-sm font-bold text-slate-700">Preparing your secure PDF preview…</p>
+                      <p className="mt-4 text-sm font-bold text-slate-700">Preparing your secure PDF previewâ€¦</p>
                       <p className="mt-1 text-xs text-slate-500">Print settings will unlock when the preview is ready.</p>
                     </div>
                   </div>
@@ -458,15 +458,15 @@ export default function PrintWorkspace() {
                   </button>
                 </div>
                 <p className="mt-2 text-xs text-slate-400">
-                  Black & white · A4
-                  {!limits?.duplexAvailable && ' · Duplex unavailable until printer confirmation'}
+                  Black & white Â· A4
+                  {!limits?.duplexAvailable && ' Â· Duplex unavailable until printer confirmation'}
                 </p>
               </fieldset>
 
               <div className="rounded-xl bg-slate-50 p-4">
                 <div className="flex justify-between text-sm">
                   <span className="text-slate-500">Selected pages</span>
-                  <span className="font-bold">{pdf ? selectedPages.length : '—'}</span>
+                  <span className="font-bold">{pdf ? selectedPages.length : 'â€”'}</span>
                 </div>
                 <div className="mt-2 flex justify-between text-sm">
                   <span className="text-slate-500">Copies</span>
@@ -474,7 +474,7 @@ export default function PrintWorkspace() {
                 </div>
                 <div className="mt-3 flex items-end justify-between border-t border-slate-200 pt-3">
                   <span className="text-sm font-bold">{settingsSaved ? 'Total' : 'Estimate'}</span>
-                  <span className="text-2xl font-bold text-blue-700">{pdf ? `₹${totalPrice}` : '—'}</span>
+                  <span className="text-2xl font-bold text-blue-700">{pdf ? `â‚¹${totalPrice}` : 'â€”'}</span>
                 </div>
               </div>
 
@@ -484,7 +484,7 @@ export default function PrintWorkspace() {
                 onClick={saveSettingsAndContinue}
                 className="w-full rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-100 hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
               >
-                {savingSettings ? 'Saving settings…' : !pdf ? 'Upload a document first' : settingsSaved ? 'Settings saved' : 'Save settings'}
+                {savingSettings ? 'Saving settingsâ€¦' : !pdf ? 'Upload a document first' : settingsSaved ? 'Settings saved' : 'Save settings'}
               </button>
               {job && (
                 <>
@@ -494,7 +494,7 @@ export default function PrintWorkspace() {
                     onClick={payNow}
                     className="w-full rounded-xl border border-blue-600 bg-white py-3.5 text-sm font-bold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {paymentLoading ? 'Preparing checkout…' : `Pay Now · ₹${totalPrice}`}
+                    {paymentLoading ? 'Preparing checkoutâ€¦' : `Pay Now Â· â‚¹${totalPrice}`}
                   </button>
                   {!settingsSaved && <p className="text-center text-xs text-slate-500">Your current print settings will be saved before checkout.</p>}
                 </>

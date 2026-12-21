@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+﻿import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, CheckCircle2, Clock3, Printer, RefreshCw } from 'lucide-react'
 import { getApiError, getJobStatus } from '../services/api'
@@ -76,14 +76,14 @@ export default function PrintQueue() {
       <div className="mx-auto max-w-3xl">
         <header className="flex items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-600 text-white"><Printer size={21} /></span>
-          <div><p className="text-sm font-bold text-slate-500">E-Way to Print</p><h1 className="text-2xl font-bold">Your print queue</h1></div>
+          <div><p className="text-sm font-bold text-slate-500">Printzy</p><h1 className="text-2xl font-bold">Your print queue</h1></div>
         </header>
 
         <section className="mt-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Live job status</p>
-              <p className="mt-1 text-lg font-bold">{job?.originalFilename || 'Loading your print job…'}</p>
+              <p className="mt-1 text-lg font-bold">{job?.originalFilename || 'Loading your print jobâ€¦'}</p>
               {job?.jobId && <p className="mt-1 text-xs text-slate-500">Reference: {job.jobId}</p>}
             </div>
             <button type="button" onClick={refresh} disabled={refreshing} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-bold disabled:opacity-50">
@@ -97,8 +97,8 @@ export default function PrintQueue() {
             <div className="p-5">
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs font-semibold text-slate-500">Status</p><p className="mt-2 font-bold text-blue-800">{statusLabel(job.printStatus)}</p></div>
-                <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs font-semibold text-slate-500">Queue position</p><p className="mt-2 font-bold">{queued && job.queuePosition ? `#${job.queuePosition}` : queued ? 'Checking…' : '—'}</p></div>
-                <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs font-semibold text-slate-500">Estimated completion</p><p className="mt-2 font-bold">{queued && job.queuePaused ? 'Queue paused' : Number.isFinite(estimate) ? formatEstimate(estimate) : queued ? 'Not available yet' : '—'}</p></div>
+                <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs font-semibold text-slate-500">Queue position</p><p className="mt-2 font-bold">{queued && job.queuePosition ? `#${job.queuePosition}` : queued ? 'Checkingâ€¦' : 'â€”'}</p></div>
+                <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs font-semibold text-slate-500">Estimated completion</p><p className="mt-2 font-bold">{queued && job.queuePaused ? 'Queue paused' : Number.isFinite(estimate) ? formatEstimate(estimate) : queued ? 'Not available yet' : 'â€”'}</p></div>
               </div>
 
               {queued && job.queuePaused && <p className="mt-4 text-sm text-amber-800">The library has paused new print jobs. Your position is saved; the time estimate will return when printing resumes.</p>}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -43,24 +43,24 @@ export default function StudentHome() {
   }[printerStatus] || 'Status unknown'
   const priceUnit = settings?.pricingUnit === 'sheet' ? 'per sheet' : 'per printed side'
   const serviceDetails = [
-    { label: 'Copies', value: settings ? `${settings.maxCopies} max` : '—' },
+    { label: 'Copies', value: settings ? `${settings.maxCopies} max` : 'â€”' },
     {
       label: 'Print mode',
       value: settings ? settings.duplexAvailable ? 'Duplex available' : 'Single-sided only' : 'Checking',
     },
-    { label: 'Pricing', value: settings ? `₹${settings.pricePerPage} ${settings.pricingUnit === 'sheet' ? '/ sheet' : '/ side'}` : '—' },
+    { label: 'Pricing', value: settings ? `â‚¹${settings.pricePerPage} ${settings.pricingUnit === 'sheet' ? '/ sheet' : '/ side'}` : 'â€”' },
   ]
 
   return (
     <div className="min-h-screen bg-[linear-gradient(180deg,#eef5ff_0%,#f9fbff_30%,#f7faff_100%)] text-slate-900">
       <header className="border-b border-slate-200/80 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-8">
-          <Link to="/" className="flex items-center gap-3" aria-label="E-Way to Print home">
+          <Link to="/" className="flex items-center gap-3" aria-label="Printzy home">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-200">
               <Printer size={21} strokeWidth={2.3} />
             </span>
             <span>
-              <span className="block text-base font-bold leading-tight">E-Way to Print</span>
+              <span className="block text-base font-bold leading-tight">Printzy</span>
               <span className="block text-xs font-medium text-slate-500">Library Printing</span>
             </span>
           </Link>
@@ -111,7 +111,7 @@ export default function StudentHome() {
               <span className="flex items-center gap-2"><ShieldCheck size={16} className="text-blue-600" /> Private document preview</span>
               <span className="flex items-center gap-2">
                 <BadgeIndianRupee size={16} className="text-blue-600" />
-                {settings ? `₹${settings.pricePerPage} ${priceUnit}` : 'Pricing loads from library settings'}
+                {settings ? `â‚¹${settings.pricePerPage} ${priceUnit}` : 'Pricing loads from library settings'}
               </span>
               <span className="flex items-center gap-2"><Clock3 size={16} className="text-blue-600" /> Job status updates</span>
             </div>
@@ -146,7 +146,7 @@ export default function StudentHome() {
                 <p className="mt-4 font-bold text-slate-800">Choose a document to get started</p>
                 <p className="mt-1 text-sm text-slate-500">
                   {settings
-                    ? `PDF, JPG, PNG, DOC, DOCX, XLSX, PPTX · Up to ${formatBytes(settings.maxUploadSizeBytes)}`
+                    ? `PDF, JPG, PNG, DOC, DOCX, XLSX, PPTX Â· Up to ${formatBytes(settings.maxUploadSizeBytes)}`
                     : 'Supported formats and limits load from library settings'}
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-blue-700">
@@ -202,7 +202,7 @@ export default function StudentHome() {
               <p className="mt-2 text-sm text-slate-300">Your final total is calculated from the pages and copies you select.</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 px-8 py-5 text-center">
-              <p className="text-4xl font-bold">{settings ? `₹${settings.pricePerPage}` : '—'}</p>
+              <p className="text-4xl font-bold">{settings ? `â‚¹${settings.pricePerPage}` : 'â€”'}</p>
               <p className="mt-1 text-xs font-bold uppercase tracking-wider text-slate-400">{settings ? priceUnit : 'price unavailable'}</p>
             </div>
           </div>
@@ -211,8 +211,8 @@ export default function StudentHome() {
 
       <footer id="help" className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-7 text-sm text-slate-500 md:flex-row md:items-center md:justify-between md:px-8">
-          <p>© 2026 E-Way to Print</p>
-          <p>Library help desk · Printing support</p>
+          <p>Â© 2026 Printzy</p>
+          <p>Library help desk Â· Printing support</p>
         </div>
       </footer>
     </div>

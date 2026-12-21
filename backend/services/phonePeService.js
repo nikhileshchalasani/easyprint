@@ -47,7 +47,7 @@ async function createCheckoutOrder({ merchantOrderId, amountPaise, redirectUrl }
     .merchantOrderId(merchantOrderId)
     .amount(amountPaise)
     .redirectUrl(redirectUrl)
-    .message('E-Way to Print library printing')
+    .message('Printzy library printing')
     .build()
 
   return client.pay(request)

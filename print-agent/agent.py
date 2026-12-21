@@ -218,7 +218,7 @@ def process_job(api, job):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='E-Way to Print Windows Print Agent')
+    parser = argparse.ArgumentParser(description='Printzy Windows Print Agent')
     parser.add_argument('--discover', action='store_true', help='List installed printers and exit')
     args = parser.parse_args()
     if args.discover:

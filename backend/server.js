@@ -79,7 +79,7 @@ async function start() {
   }
 
   app.listen(port, () => {
-    console.log(`E-Way to Print backend listening on http://localhost:${port}`)
+    console.log(`Printzy backend listening on http://localhost:${port}`)
   })
 }
 

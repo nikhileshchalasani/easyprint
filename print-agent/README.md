@@ -1,6 +1,6 @@
 # Windows Print Agent
 
-The agent polls the E-Way to Print backend, atomically claims verified jobs, downloads PDFs through the agent API, processes page selections, and submits output to a configured Windows printer.
+The agent polls the Printzy backend, atomically claims verified jobs, downloads PDFs through the agent API, processes page selections, and submits output to a configured Windows printer.
 
 ## Installation
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   BarChart3,
@@ -66,7 +66,7 @@ export default function AdminLayout() {
     return () => { active = false }
   }, [token, location.pathname])
 
-  if (!verified) return <div className="grid min-h-screen place-items-center text-sm font-semibold text-slate-500">Verifying administrator session…</div>
+  if (!verified) return <div className="grid min-h-screen place-items-center text-sm font-semibold text-slate-500">Verifying administrator sessionâ€¦</div>
   if (!token || !admin) return <Navigate to="/admin/login" replace state={{ from: location.pathname, message: error }} />
 
   function logout() {
@@ -82,7 +82,7 @@ export default function AdminLayout() {
         <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
           <Link to="/" className="flex items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-blue-600 text-white"><Printer size={18} /></span>
-            <span><b className="block text-sm">E-Way to Print</b><small className="text-[11px] text-slate-500">Admin console</small></span>
+            <span><b className="block text-sm">Printzy</b><small className="text-[11px] text-slate-500">Admin console</small></span>
           </Link>
           <button className="lg:hidden" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={18} /></button>
         </div>

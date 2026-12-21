@@ -1,5 +1,5 @@
 [Unit]
-Description=E-Way to Print backend
+Description=Printzy backend
 After=network-online.target
 Wants=network-online.target
 
